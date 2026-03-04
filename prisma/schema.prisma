@@ -1,0 +1,667 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+// ERD Generator - run separately to avoid CI failures
+// Command: npm run erd:generate
+// Output: docs/diagrams/database-erd.svg
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organization {
+  id            String     @id @default(cuid())
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  name          String
+  memberships   Membership[]
+  tickets       Ticket[]
+  invitations   Invitation[]
+  credentials   Credential[]
+  stripeCustomer StripeCustomer?
+  stripeCustomerId String?
+
+  creatorUserId String?
+  creatorUser User? @relation("OrganizationCreator", fields: [creatorUserId], references: [id], onDelete: SetNull)
+
+  deprovisioningQueue DeprovisioningQueue[]
+
+  // Reviews received from hunters
+  reviewsReceived   Review[]      @relation("ReviewsReceived")
+
+  // Denormalized stats for performance
+  avgRating         Float?
+  totalReviews      Int           @default(0)
+}
+
+model StripeCustomer {
+    organizationId String   @unique
+    organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    customerId   String   @unique
+    subscriptionId  String?
+    subscriptionStatus StripeSubscriptionStatus?
+    productId String?
+    priceId String?
+    eventAt            Int?
+}
+
+enum StripeSubscriptionStatus {
+  active
+  incomplete
+  incomplete_expired
+  past_due
+  canceled
+  unpaid
+  trialed
+  paused
+}
+
+model Credential {
+    id  String  @id @default(cuid())
+    createdAt   DateTime   @default(now())
+    secretHash  String  @unique
+    name   String
+    type   CredentialType @default(API)
+    lastUsed   DateTime?
+    organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    organizationId String
+    revokedAt DateTime?
+
+    @@index([organizationId])
+    @@index([type])
+}
+
+enum CredentialType {
+  API
+  MCP
+  MCP_READ_ONLY
+  CLI
+  WEBHOOK
+}
+
+model Invitation {
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  tokenHash       String           @unique
+  email           String
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId  String
+  invitedByUser   User?            @relation(fields: [invitedByUserId], references: [id], onDelete: SetNull)
+  invitedByUserId String?
+  status          InvitationStatus @default(PENDING)
+  
+  // Track ticket that prompted membership request
+  requestedFromTicketId String?
+  requestedFromTicket   Ticket? @relation("InvitationFromTicket", fields: [requestedFromTicketId], references: [id], onDelete: SetNull)
+
+  @@id(name: "invitationId", [organizationId, email])
+  @@index([organizationId])
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED_WITHOUT_ACCOUNT
+  REQUESTED
+}
+
+model Membership {
+  organization        Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId      String
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              String
+
+  joinedAt   DateTime    @default(now())
+  isActive   Boolean
+  membershipRole    MembershipRole     @default(MEMBER)
+
+
+
+  canDeleteTicket  Boolean   @default(true)
+  canUpdateTicket  Boolean   @default(true)
+  canResolveTickets Boolean  @default(true)
+  @@id(name: "membershipId", [organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model DeprovisioningQueue {
+  id   String  @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scheduledFor DateTime
+  organizationId String
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId String
+
+  reason  DeprovisioningReason
+  status  DeprovisioningStatus  @default(PENDING)
+
+  originalScheduledFor DateTime
+  extensionGranted   Boolean  @default(false)
+  extensionReason    String?
+  extendedBy         String?
+
+  notificationsSent   Int  @default(0)
+  lastNotificationAt  DateTime?
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([scheduledFor])
+  @@index([status])
+  @@unique([organizationId, userId])
+}
+
+enum DeprovisioningReason {
+  SUBSCRIPTION_DOWNGRADE
+  SUBSCRIPTION_CANCELLED
+  PLAN_LIMIT_EXCEEDED
+  MANUAL_ADMIN_REQUEST
+}
+
+enum DeprovisioningStatus {
+PENDING
+NOTIFIED_ONCE
+NOTIFIED_REMINDER
+NOTIFIED_FINAL
+COMPLETED
+CANCELED_UPGRADE
+CANCELED_MANUAL
+CANCELED_USER_LEFT
+}
+
+enum MembershipRole {
+  MEMBER
+  ADMIN
+}
+
+// User mode for dual-role accounts (org user vs bounty hunter)
+enum UserMode {
+  ORGANIZATION
+  HUNTER
+}
+
+model User {
+  id                  String                @id @default(cuid())
+  username            String                @unique
+  email               String                @unique
+  emailVerified       Boolean               @default(false)
+  passwordHash        String
+  passwordResetTokens PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  memberships         Membership[]
+  sessions            Session[]
+  firstName           String?
+  lastName            String?
+  comments            Comment[]
+  tickets             Ticket[]
+  invitesByUser       Invitation[]
+  emailChangeTokens   EmailChangeToken[]
+  solvedTickets       Ticket[]              @relation("TicketSolver")
+  publicTicketRequests Ticket[]             @relation("TicketPublicRequester")
+
+  createdOrganizations Organization[] @relation("OrganizationCreator")
+
+  // Bounty Hunter dual-role support
+  activeMode          UserMode              @default(ORGANIZATION)
+  hunterProfile       HunterProfile?
+
+  // Reviews
+  reviewsGiven        Review[]              @relation("ReviewsGiven")
+}
+
+model EmailChangeToken {
+  id         String      @id   @default(cuid())
+  code       String
+  newEmail   String
+  expiresAt  DateTime
+  userId     String
+  createdAt  DateTime    @default(now())
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([newEmail])
+}
+
+model EmailVerificationToken {
+  id         String      @id   @default(cuid())
+  code       String
+  email      String
+  expiresAt  DateTime
+  userId     String
+  createdAt  DateTime    @default(now())
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  tokenHash  String   @id
+  expiresAt  DateTime
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model Session {
+  id          String    @id
+  expiresAt   DateTime
+  userId      String
+  refreshedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  title     String
+  content   String       @db.VarChar(1024)
+  status    TicketStatus @default(OPEN)
+  bounty    Int
+  deadline  String
+
+  // Ticket creator
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Bounty resolution tracking
+  solvedByUserId String?
+  solvedBy       User?     @relation("TicketSolver", fields: [solvedByUserId], references: [id], onDelete: SetNull)
+  solvedAt       DateTime?
+  bountyPaidAt   DateTime?
+  bountyApproved Boolean   @default(false)
+
+  // Public visibility (irreversible)
+  isPublic           Boolean   @default(false)
+  publishedAt        DateTime?
+  publicRequestedAt  DateTime?
+  publicRequestedBy  String?
+  publicRequestedByUser User? @relation("TicketPublicRequester", fields: [publicRequestedBy], references: [id], onDelete: SetNull)
+
+  comments  Comment[]
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId   String
+  attachments   Attachment[]
+  referencedTickets Ticket[] @relation("TicketReferences")
+  referencingTickets Ticket[] @relation("TicketReferences")
+  invitationRequests Invitation[] @relation("InvitationFromTicket")
+  bountyClaims      BountyClaim[]
+  bookmarks         BountyBookmark[]
+
+  @@index([userId])
+  @@index([solvedByUserId])
+  @@index([isPublic])
+  @@index([publicRequestedAt])
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+}
+
+model Attachment {
+  id        String @id @default(cuid())
+  name      String
+  s3Key       String    @default("") // S3 object key for original file
+  thumbnailKey String?  // S3 object key for thumbnail
+  thumbnailUrl String?  // (legacy) keep for compatibility, will mirror thumbnailKey
+  blobUrl      String?  // Vercel Blob URL for original file
+  blobPath     String?  // Vercel Blob path (for deletion)
+
+  entity    AttachmentEntity
+  ticket    Ticket?  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticketId  String?
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@index([commentId])
+}
+
+enum AttachmentEntity {
+  TICKET
+  COMMENT
+}
+
+model Comment {
+  id          String     @id   @default(cuid())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  content     String     @db.VarChar(1024)
+  userId      String?
+  ticketId    String
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ticket      Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade )
+  attachments Attachment[]
+
+  @@index([ticketId])
+  @@index([userId])
+}
+
+// ============================================
+// BOUNTY HUNTER MARKETPLACE
+// ============================================
+
+model HunterProfile {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Link to User (one-to-one)
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Profile information
+  displayName     String
+  bio             String?   @db.VarChar(2000)
+  headline        String?   @db.VarChar(200)
+  avatarUrl       String?
+  portfolioUrl    String?
+  githubUrl       String?
+
+  // Skills (stored as array)
+  skills          String[]
+
+  // Availability status
+  isAvailable     Boolean   @default(true)
+
+  // Stripe Connect for payouts
+  stripeAccountId           String?   @unique
+  stripeOnboardingComplete  Boolean   @default(false)
+  stripePayoutsEnabled      Boolean   @default(false)
+
+  // Denormalized stats for performance
+  totalEarnedCents  Int       @default(0)
+  totalBounties     Int       @default(0)
+  avgRating         Float?
+  totalReviews      Int       @default(0)
+
+  // Relations
+  bountyClaims      BountyClaim[]
+  reviewsReceived   Review[]      @relation("ReviewsReceived")
+  bookmarks         BountyBookmark[]
+
+  @@index([isAvailable])
+  @@index([stripeAccountId])
+  @@index([avgRating])
+}
+
+// Bounty claim status workflow:
+// PENDING -> ACTIVE (hunter starts working)
+// ACTIVE -> SUBMITTED (hunter submits solution)
+// SUBMITTED -> APPROVED (org approves) or REJECTED (org rejects)
+// Any state -> CANCELLED (hunter cancels) or EXPIRED (deadline passed)
+enum BountyClaimStatus {
+  PENDING           // Claim submitted, waiting for org approval (optional auto-approve)
+  ACTIVE            // Hunter is working on the bounty
+  SUBMITTED         // Hunter submitted solution for review
+  APPROVED          // Organization approved the solution
+  REJECTED          // Organization rejected the solution
+  CANCELLED         // Hunter cancelled the claim
+  EXPIRED           // Claim expired (deadline passed without submission)
+}
+
+model BountyClaim {
+  id              String            @id @default(cuid())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  // Link to ticket (the bounty being claimed)
+  ticketId        String
+  ticket          Ticket            @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  // Link to hunter profile
+  hunterProfileId String
+  hunterProfile   HunterProfile     @relation(fields: [hunterProfileId], references: [id], onDelete: Cascade)
+
+  // Claim status
+  status          BountyClaimStatus @default(PENDING)
+
+  // Hunter's proposal/message when claiming
+  proposalMessage String?           @db.VarChar(2000)
+
+  // Solution submission
+  solutionMessage String?           @db.VarChar(4000)
+  solutionUrl     String?           // Link to PR, commit, or external resource
+  submittedAt     DateTime?
+
+  // Review by organization
+  reviewedAt      DateTime?
+  reviewedBy      String?           // userId of reviewer
+  reviewMessage   String?           @db.VarChar(1000)
+
+  // Deadline for this claim (can be different from ticket deadline)
+  claimDeadline   DateTime?
+
+  // Payout tracking
+  payout          BountyPayout?
+
+  // Reviews for this claim
+  reviews         Review[]
+
+  // Prevent duplicate active claims
+  @@unique([ticketId, hunterProfileId])
+  @@index([ticketId])
+  @@index([hunterProfileId])
+  @@index([status])
+}
+
+// Payout status for tracking transfers
+enum PayoutStatus {
+  AWAITING_SETUP    // Waiting for hunter to set up payment method
+  PENDING           // Ready to process, waiting for Stripe transfer
+  PROCESSING        // Stripe is processing the transfer
+  COMPLETED         // Payout successfully sent to hunter
+  FAILED            // Payout failed (insufficient funds, account issue, etc.)
+  CANCELLED         // Payout was cancelled
+}
+
+// Supported payout methods (for future crypto support)
+enum PayoutMethod {
+  STRIPE            // Stripe Connect Express (default)
+  CRYPTO            // Future: Cryptocurrency payout
+}
+
+model BountyPayout {
+  id              String        @id @default(cuid())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Link to the bounty claim
+  claimId         String        @unique
+  claim           BountyClaim   @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  // Payout amounts (in cents)
+  amountCents     Int           // Amount paid to hunter
+  platformFeeCents Int          @default(0) // Platform fee if any
+  stripeFeesCents Int           @default(0) // Stripe processing fees
+
+  // Payout method (for future crypto support)
+  method          PayoutMethod  @default(STRIPE)
+
+  // Stripe transfer details (null until processed)
+  stripeTransferId    String?   @unique
+  stripePayoutId      String?   // Payout ID when funds are sent to hunter's bank
+  stripeAccountId     String?   // Hunter's connected account ID (null if not set up yet)
+
+  // Status tracking
+  status          PayoutStatus  @default(AWAITING_SETUP)
+  failureReason   String?       // Error message if failed
+  retryCount      Int           @default(0) // Number of retry attempts
+
+  // Timestamps
+  processedAt     DateTime?     // When Stripe processed the transfer
+  completedAt     DateTime?     // When funds reached hunter's account
+
+  @@index([claimId])
+  @@index([stripeAccountId])
+  @@index([status])
+  @@index([method])
+}
+
+// ============================================
+// NOTIFICATIONS SYSTEM
+// ============================================
+
+enum NotificationType {
+  // Hunter notifications
+  CLAIM_APPROVED          // Your bounty claim was approved
+  CLAIM_REJECTED          // Your bounty claim was rejected
+  CLAIM_EXPIRED           // Your claim expired
+  PAYOUT_PROCESSING       // Your payout is being processed
+  PAYOUT_COMPLETED        // Your payout was completed
+  PAYOUT_FAILED           // Your payout failed
+  REVIEW_RECEIVED         // You received a new review
+
+  // Organization notifications
+  NEW_CLAIM               // A hunter claimed your bounty
+  SOLUTION_SUBMITTED      // A hunter submitted their solution
+  CLAIM_CANCELLED         // A hunter cancelled their claim
+  ORG_REVIEW_RECEIVED     // Organization received a review from hunter
+
+  // General
+  BOUNTY_DEADLINE_REMINDER // Reminder about upcoming deadline
+  REVIEW_REMINDER         // Reminder to leave a review
+}
+
+model Notification {
+  id              String            @id @default(cuid())
+  createdAt       DateTime          @default(now())
+
+  // Recipient
+  userId          String
+
+  // Notification details
+  type            NotificationType
+  title           String
+  message         String            @db.VarChar(500)
+
+  // Related entities (optional, for linking)
+  ticketId        String?
+  claimId         String?
+  organizationId  String?
+
+  // Read status
+  readAt          DateTime?
+
+  // For grouping/threading
+  groupKey        String?           // e.g., "ticket:123" for grouping
+
+  @@index([userId])
+  @@index([userId, readAt])
+  @@index([createdAt])
+  @@index([type])
+}
+
+model NotificationPreferences {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+
+  // Email notification settings
+  emailEnabled            Boolean   @default(true)
+
+  // Hunter-specific email preferences
+  emailOnClaimApproved    Boolean   @default(true)
+  emailOnClaimRejected    Boolean   @default(true)
+  emailOnPayoutStatus     Boolean   @default(true)
+  emailOnNewReview        Boolean   @default(true)
+
+  // Organization-specific email preferences
+  emailOnNewClaim         Boolean   @default(true)
+  emailOnSolutionSubmitted Boolean  @default(true)
+
+  // In-app notification settings
+  inAppEnabled            Boolean   @default(true)
+
+  // Digest settings
+  emailDigestEnabled      Boolean   @default(false)
+  emailDigestFrequency    String    @default("daily") // "daily", "weekly"
+
+  @@index([userId])
+}
+
+// ============================================
+// BOOKMARKS / SAVED BOUNTIES
+// ============================================
+
+model BountyBookmark {
+  id              String    @id @default(cuid())
+  createdAt       DateTime  @default(now())
+
+  // Hunter who bookmarked
+  hunterProfileId String
+  hunterProfile   HunterProfile @relation(fields: [hunterProfileId], references: [id], onDelete: Cascade)
+
+  // Bookmarked ticket
+  ticketId        String
+  ticket          Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  // Optional notes for the hunter
+  notes           String?   @db.VarChar(500)
+
+  // Ensure one bookmark per hunter per ticket
+  @@unique([hunterProfileId, ticketId])
+  @@index([hunterProfileId])
+  @@index([ticketId])
+}
+
+// ============================================
+// REVIEW & RATING SYSTEM
+// ============================================
+
+// Review type determines who is being reviewed
+enum ReviewType {
+  HUNTER_REVIEW        // Organization reviewing a hunter after bounty completion
+  ORGANIZATION_REVIEW  // Hunter reviewing an organization after bounty completion
+}
+
+model Review {
+  id                    String      @id @default(cuid())
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  // Type of review
+  type                  ReviewType
+
+  // Who wrote the review
+  reviewerId            String
+  reviewer              User        @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  // The bounty claim this review is for (required - reviews are tied to completed bounties)
+  bountyClaimId         String
+  bountyClaim           BountyClaim @relation(fields: [bountyClaimId], references: [id], onDelete: Cascade)
+
+  // Target of the review (one must be set based on type)
+  hunterProfileId       String?
+  hunterProfile         HunterProfile? @relation("ReviewsReceived", fields: [hunterProfileId], references: [id], onDelete: Cascade)
+
+  organizationId        String?
+  organization          Organization? @relation("ReviewsReceived", fields: [organizationId], references: [id], onDelete: Cascade)
+
+  // Rating (1-5 stars)
+  rating                Int
+
+  // Review content
+  title                 String?     @db.VarChar(200)
+  comment               String?     @db.VarChar(2000)
+
+  // Tags for categorization (e.g., "quality", "communication", "speed", "professionalism")
+  tags                  String[]
+
+  // Whether the review is visible (for moderation)
+  isVisible             Boolean     @default(true)
+
+  // One review per claim per reviewer type (org can review hunter, hunter can review org)
+  @@unique([bountyClaimId, type])
+  @@index([hunterProfileId])
+  @@index([organizationId])
+  @@index([reviewerId])
+  @@index([createdAt])
+  @@index([rating])
+}
+
