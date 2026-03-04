@@ -62,21 +62,15 @@ const { toggle } = useMobileSidebar();
                     <Link href={homePath()} className={buttonVariants({variant: "ghost", size: "sm"})}>
                         <LucideSquareKanban className="h-5 w-5"/>
                         <h1 className="text-base sm:text-lg font-semibold">
-                            <span className="hidden sm:inline">TicketBounty</span>
+                            <span className="hidden sm:inline">ClaimStack</span>
                             <span className="sm:hidden">TB</span>
                         </h1>
                     </Link>
                 </div>
 
-                {/* Center: Attribution (hidden on mobile, shown on larger screens) */}
+                {/* Center: Branding */}
                 <div className="hidden lg:block text-xs text-muted-foreground text-center">
-                    Website by Louis Estrada - from The Road to Next Course by Robin Wieruch:&nbsp;
-                    <a href="https://www.road-to-next.com/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       className="hover:underline">
-                          Road To Next
-                    </a>
+                    Built by Louis Estrada
                 </div>
 
                 {/* Right: Actions */}

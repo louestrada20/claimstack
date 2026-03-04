@@ -19,7 +19,7 @@ import { revalidatePath } from "next/cache"
 import { toActionState } from "@/components/form/utils/to-action-state"
 import { getAuthOrRedirect } from "@/features/auth/queries/get-auth-or-redirect"
 import { isOwner } from "@/features/auth/utils/is-owner"
-import { trackTicketBountyApproved } from "@/lib/posthog/events/tickets"
+import { trackBountyApproved } from "@/lib/posthog/events/tickets"
 import { prisma } from "@/lib/prisma"
 import { captureSentryError } from "@/lib/sentry/capture-error";
 import { ticketPath } from "@/paths"
@@ -77,7 +77,7 @@ export const approveBountyPayment = async (ticketId: string) => {
         
           // Track this in posthog
           try {
-            await trackTicketBountyApproved(user.id, organizationId, {
+            await trackBountyApproved(user.id, organizationId, {
                 ticketId: ticketId,
                 solvedByUserId: ticket.solvedByUserId,
                 daysSinceTicketCreated:  daysSinceCreated,

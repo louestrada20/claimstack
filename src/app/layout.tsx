@@ -20,8 +20,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "The Road To Next",
-  description: "My Road To Next Application ...",
+  title: "ClaimStack",
+  description: "Multi-tenant task management with bounty incentives",
 };
 
 export default function RootLayout({

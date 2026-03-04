@@ -36,7 +36,7 @@ const {user, isFetched} = useAuth();
                 <Link href={homePath()} className={buttonVariants({variant: "ghost"})}>
                     <LucideSquareKanban/>
                     <h1 className="text-lg font-semibold">
-                        TicketBounty
+                        ClaimStack
                     </h1>
                 </Link>
 

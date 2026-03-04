@@ -107,7 +107,7 @@ export async function trackTicketPublicRequested(
     await trackTicketEvent(PostHogEvents.TICKET_PUBLIC_REQUESTED,  {...properties}, userId, organizationId)
 }
 
-export async function trackTicketBountyApproved(
+export async function trackBountyApproved(
     userId: string,
     organizationId: string,
     properties?: Partial<TicketEventProperties>

@@ -9,19 +9,19 @@ import { TechStackSection } from "@/app/_landing/tech-stack-section"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "TicketBounty - Incentivize Bug Fixes With Real Rewards",
+  title: "ClaimStack - Incentivize Bug Fixes With Real Rewards",
   description:
     "Modern ticket management system with bounty rewards. Built with Next.js 16, TypeScript, Prisma, and Stripe. Multi-tenant SaaS for teams.",
   keywords: ["ticket management", "bounty system", "bug tracking", "team collaboration", "saas"],
   openGraph: {
-    title: "TicketBounty - Turn Bugs Into Bounties",
+    title: "ClaimStack - Turn Bugs Into Bounties",
     description: "Incentivize ticket resolution with real rewards",
     type: "website",
-    siteName: "TicketBounty",
+    siteName: "ClaimStack",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TicketBounty",
+    title: "ClaimStack",
     description: "Incentivize bug fixes with real rewards",
   },
 }
@@ -42,7 +42,7 @@ export default function LandingPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            name: "TicketBounty",
+            name: "ClaimStack",
             applicationCategory: "BusinessApplication",
             description: "Modern ticket management system with bounty rewards for teams",
             operatingSystem: "Web",

@@ -230,7 +230,7 @@ async function main() {
   
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[MCP] Road to Next Ticketing Server v1.0.0 running');
+  console.error('[MCP] ClaimStack MCP Server v1.0.0 running');
 }
 
 main().catch((error) => {

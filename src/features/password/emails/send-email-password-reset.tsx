@@ -5,7 +5,7 @@ export const sendEmailPasswordReset = async (username: string, email: string, pa
     return await resend.emails.send({
         from: "no-reply@app.roadtonextpro.com",
         to: email,
-        subject: "Password Reset from TicketBounty",
+        subject: "Password Reset from ClaimStack",
         react: <EmailPasswordReset toName={username} url={passwordResetLink} />,
     })
 }

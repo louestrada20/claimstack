@@ -6,7 +6,7 @@ export const sendEmailWelcome = async (username: string, email: string) => {
     return await resend.emails.send({
         from: "no-reply@app.roadtonextpro.com",
         to: email,
-        subject: "Welcome to TicketBounty",
+        subject: "Welcome to ClaimStack",
         react: <EmailWelcome toName={username}  />,
     })
 }

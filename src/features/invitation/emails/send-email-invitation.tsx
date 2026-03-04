@@ -11,7 +11,7 @@ export const sendEmailInvitation = async (
     return await resend.emails.send({
         from: "no-reply@app.roadtonextpro.com",
         to: email,
-        subject: `Invitation to join ${organizationName} from TicketBounty`,
+        subject: `Invitation to join ${organizationName} from ClaimStack`,
         react: (
             <EmailInvitation fromUser={username} fromOrganization={organizationName} url={emailInvitationLink} />
         )
