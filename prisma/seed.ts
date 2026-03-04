@@ -24,14 +24,14 @@ const createUsers = async (passwordHash: string) => {
     // Admin users (real emails)
     {
       username: "admin",
-      email: "louestrada31@gmail.com",
+      email: "admin@claimstack.dev",
       firstName: "Louis",
       lastName: "Estrada",
       emailVerified: true,
     },
     {
       username: "admin2",
-      email: "louestrada30@gmail.com",
+      email: "admin2@claimstack.dev",
       firstName: "Louis",
       lastName: "Admin",
       emailVerified: true,
@@ -245,8 +245,8 @@ const seed = async () => {
   console.log(`  ✓ ${dbUsers.length} users created (E2E accounts updated with env credentials)`);
 
   // Find specific users for assignments
-  const adminUser = dbUsers.find((u: User) => u.email === 'louestrada31@gmail.com')!;
-  const admin2User = dbUsers.find((u: User) => u.email === 'louestrada30@gmail.com')!;
+  const adminUser = dbUsers.find((u: User) => u.email === 'admin@claimstack.dev')!;
+  const admin2User = dbUsers.find((u: User) => u.email === 'admin2@claimstack.dev')!;
   const e2eAdminUser = dbUsers.find((u: User) => u.email === e2eTestEmail)!;
   const e2eMemberUser = dbUsers.find((u: User) => u.email === 'e2e-member@e2e.local')!;
   const e2eLimitedUser = dbUsers.find((u: User) => u.email === 'e2e-limited@e2e.local')!;
@@ -510,7 +510,7 @@ const seed = async () => {
   console.log('  ✓ MCP credential saved to .env');
   console.log('\n🚀 Ready for Stripe seed - run: npm run seed:stripe');
   console.log('\n📝 Quick start:');
-  console.log('  - Sign in as louestrada31@gmail.com or louestrada30@gmail.com');
+  console.log('  - Sign in as admin@claimstack.dev or admin2@claimstack.dev');
   console.log(`  - E2E tests: ${process.env.E2E_TEST_EMAIL || 'e2e-admin@e2e.local'} (password from E2E_TEST_PASSWORD env)`);
   console.log('  - View deprovisioning stages in "Deprovisioning Demo" org');
   console.log('  - MCP server ready to use');
