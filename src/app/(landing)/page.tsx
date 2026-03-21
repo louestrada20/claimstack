@@ -9,20 +9,20 @@ import { TechStackSection } from "@/app/_landing/tech-stack-section"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "TktDash - Incentivize Bug Fixes With Real Rewards",
+  title: "TktDash - Task Management With Built-In Rewards",
   description:
-    "Modern ticket management system with bounty rewards. Built with Next.js 16, TypeScript, Prisma, and Stripe. Multi-tenant SaaS for teams.",
-  keywords: ["ticket management", "bounty system", "bug tracking", "team collaboration", "saas"],
+    "Multi-tenant task management with bounty incentives. Organize tickets, reward resolution, and collaborate across teams. Built with Next.js, TypeScript, and Stripe.",
+  keywords: ["task management", "ticket tracking", "bounty system", "team collaboration", "saas", "project management"],
   openGraph: {
-    title: "TktDash - Turn Bugs Into Bounties",
-    description: "Incentivize ticket resolution with real rewards",
+    title: "TktDash - Task Management With Built-In Rewards",
+    description: "Organize tickets, reward resolution, and collaborate across teams.",
     type: "website",
     siteName: "TktDash",
   },
   twitter: {
     card: "summary_large_image",
     title: "TktDash",
-    description: "Incentivize bug fixes with real rewards",
+    description: "Task management with built-in rewards for teams that ship.",
   },
 }
 
@@ -44,7 +44,7 @@ export default function LandingPage() {
             "@type": "SoftwareApplication",
             name: "TktDash",
             applicationCategory: "BusinessApplication",
-            description: "Modern ticket management system with bounty rewards for teams",
+            description: "Multi-tenant task management with bounty incentives for teams",
             operatingSystem: "Web",
             offers: {
               "@type": "Offer",

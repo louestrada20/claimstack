@@ -4,7 +4,7 @@
 
 Built from the ground up with Next.js 16, React 19, TypeScript, Prisma, and Stripe — TktDash is a production-ready platform where organizations can create tickets, attach monetary bounties, and track resolution through a complete approval workflow.
 
-> **Live demo:** [Coming soon]
+> **Live:** [tktdash.com](https://tktdash.com)
 
 ---
 
