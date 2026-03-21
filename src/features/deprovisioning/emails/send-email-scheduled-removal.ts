@@ -10,7 +10,7 @@ export const sendEmailScheduledRemoval = async (
   membersList: string[]
 ) => {
   return await resend.emails.send({
-    from: "no-reply@tktdash.vercel.app",
+    from: "no-reply@tktdash.com",
     to: adminEmail,
     subject: `Action Required: Member removal scheduled for ${organizationName}`,
     react: EmailScheduledRemoval({

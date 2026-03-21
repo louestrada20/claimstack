@@ -5,7 +5,7 @@ import EmailPayoutCompleted from "@/emails/bounty/email-payout-completed";
 import EmailSolutionSubmitted from "@/emails/bounty/email-solution-submitted";
 import { resend } from "@/lib/resend";
 
-const FROM_EMAIL = "no-reply@tktdash.vercel.app";
+const FROM_EMAIL = "no-reply@tktdash.com";
 
 /**
  * Send email when a hunter's claim is approved.

@@ -4,7 +4,7 @@ import {resend} from "@/lib/resend";
 export const sendEmailVerification = async (username: string, email: string, otp: string,) => {
 
     return await resend.emails.send({
-        from: "no-reply@tktdash.vercel.app",
+        from: "no-reply@tktdash.com",
         to: email,
         subject: "Please verify your email",
         react: <EmailVerification otp={otp} toName={username}  />,

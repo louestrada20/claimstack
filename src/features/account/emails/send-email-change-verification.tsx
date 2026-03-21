@@ -3,7 +3,7 @@ import {resend} from "@/lib/resend";
 
 export const sendEmailChangeVerification = async (username: string, email: string, code: string) => {
     return await resend.emails.send({
-        from: "no-reply@tktdash.vercel.app",
+        from: "no-reply@tktdash.com",
         to: email,
         subject: "Verify your new email address",
         react: <EmailChangeVerification code={code} toName={username} />,

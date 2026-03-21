@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "4mb",
       allowedOrigins: [
-        "tktdash.vercel.app",
+        "tktdash.com",
+        "www.tktdash.com",
         "localhost:3000", // for local development
       ],
     },

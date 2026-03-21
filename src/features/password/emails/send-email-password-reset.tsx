@@ -3,7 +3,7 @@ import {resend} from "@/lib/resend";
 export const sendEmailPasswordReset = async (username: string, email: string, passwordResetLink: string) => {
 
     return await resend.emails.send({
-        from: "no-reply@tktdash.vercel.app",
+        from: "no-reply@tktdash.com",
         to: email,
         subject: "Password Reset from TktDash",
         react: <EmailPasswordReset toName={username} url={passwordResetLink} />,
