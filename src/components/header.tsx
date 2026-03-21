@@ -62,7 +62,7 @@ const { toggle } = useMobileSidebar();
                     <Link href={homePath()} className={buttonVariants({variant: "ghost", size: "sm"})}>
                         <LucideSquareKanban className="h-5 w-5"/>
                         <h1 className="text-base sm:text-lg font-semibold">
-                            <span className="hidden sm:inline">ClaimStack</span>
+                            <span className="hidden sm:inline">TktDash</span>
                             <span className="sm:hidden">TB</span>
                         </h1>
                     </Link>

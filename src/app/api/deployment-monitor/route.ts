@@ -57,7 +57,7 @@ export async function POST(_request: NextRequest) {
     
     try {
       await resend.emails.send({
-        from: 'deployments@claimstack.vercel.app', // Update with your verified domain
+        from: 'deployments@tktdash.vercel.app', // Update with your verified domain
         to: process.env.ADMIN_EMAIL!,
         subject: `🚨 Deployment Failed: ${deploymentContext.projectName}`,
         html: `

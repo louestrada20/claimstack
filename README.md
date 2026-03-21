@@ -1,8 +1,8 @@
-# ClaimStack
+# TktDash
 
 **A full-stack, multi-tenant SaaS platform for task management with bounty incentives.**
 
-Built from the ground up with Next.js 16, React 19, TypeScript, Prisma, and Stripe — ClaimStack is a production-ready platform where organizations can create tickets, attach monetary bounties, and track resolution through a complete approval workflow.
+Built from the ground up with Next.js 16, React 19, TypeScript, Prisma, and Stripe — TktDash is a production-ready platform where organizations can create tickets, attach monetary bounties, and track resolution through a complete approval workflow.
 
 > **Live demo:** [Coming soon]
 
@@ -114,8 +114,8 @@ src/
 ### Setup
 
 ```bash
-git clone https://github.com/louestrada20/claimstack.git
-cd claimstack
+git clone https://github.com/louestrada20/tktdash.git
+cd tktdash
 npm install
 
 # Start PostgreSQL

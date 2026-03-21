@@ -40,6 +40,6 @@ type Events = {
     "app/review.notification": ReviewNotificationEventArgs;
 };
 export const inngest = new Inngest({
-    id: "claimstack",
+    id: "tktdash",
     schemas: new EventSchemas().fromRecord<Events>(),
 })

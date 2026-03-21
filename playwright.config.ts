@@ -85,8 +85,8 @@ export default defineConfig({
     timeout: 120 * 1000,
     env: {
       // Ensure E2E tests use local PostgreSQL database
-      DATABASE_URL: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/claimstack_dev',
-      DIRECT_URL: process.env.DIRECT_URL || 'postgresql://postgres:postgres@localhost:5432/claimstack_dev',
+      DATABASE_URL: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/tktdash_dev',
+      DIRECT_URL: process.env.DIRECT_URL || 'postgresql://postgres:postgres@localhost:5432/tktdash_dev',
     },
   },
 })

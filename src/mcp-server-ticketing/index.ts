@@ -34,7 +34,7 @@ if (!MCP_CREDENTIAL_TOKEN) {
 }
 
 const server = new Server(
-  { name: 'claimstack-ticketing', version: '1.0.0' },
+  { name: 'tktdash-ticketing', version: '1.0.0' },
   { capabilities: { tools: {} } }
 );
 
@@ -230,7 +230,7 @@ async function main() {
   
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('[MCP] ClaimStack MCP Server v1.0.0 running');
+  console.error('[MCP] TktDash MCP Server v1.0.0 running');
 }
 
 main().catch((error) => {

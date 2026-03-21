@@ -10,7 +10,7 @@ export const sendEmailFinalWarning = async (
   executionDate: string
 ) => {
   return await resend.emails.send({
-    from: "no-reply@claimstack.vercel.app",
+    from: "no-reply@tktdash.vercel.app",
     to: adminEmail,
     subject: `Final Warning: ${hoursRemaining} hours until member removal - ${organizationName}`,
     react: EmailFinalWarning({

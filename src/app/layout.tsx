@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ClaimStack",
+  title: "TktDash",
   description: "Multi-tenant task management with bounty incentives",
 };
 

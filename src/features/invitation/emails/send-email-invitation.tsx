@@ -9,9 +9,9 @@ export const sendEmailInvitation = async (
     emailInvitationLink: string
 )=> {
     return await resend.emails.send({
-        from: "no-reply@claimstack.vercel.app",
+        from: "no-reply@tktdash.vercel.app",
         to: email,
-        subject: `Invitation to join ${organizationName} from ClaimStack`,
+        subject: `Invitation to join ${organizationName} from TktDash`,
         react: (
             <EmailInvitation fromUser={username} fromOrganization={organizationName} url={emailInvitationLink} />
         )

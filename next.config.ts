@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "4mb",
       allowedOrigins: [
-        "claimstack.vercel.app",
+        "tktdash.vercel.app",
         "localhost:3000", // for local development
       ],
     },
@@ -35,7 +35,7 @@ export default withSentryConfig(nextConfig, {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
-  org: "claimstack",
+  org: "tktdash",
 
   project: "javascript-nextjs",
 

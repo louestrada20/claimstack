@@ -49,7 +49,7 @@ export function CTASection() {
         >
           {user
             ? "Start managing tickets with bounties and collaborate with your team more effectively."
-            : "Join teams already using ClaimStack to streamline their bug tracking and feature requests."}
+            : "Join teams already using TktDash to streamline their bug tracking and feature requests."}
         </motion.p>
 
         {isFetched && (

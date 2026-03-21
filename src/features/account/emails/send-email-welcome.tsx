@@ -4,9 +4,9 @@ import {resend} from "@/lib/resend";
 export const sendEmailWelcome = async (username: string, email: string) => {
 
     return await resend.emails.send({
-        from: "no-reply@claimstack.vercel.app",
+        from: "no-reply@tktdash.vercel.app",
         to: email,
-        subject: "Welcome to ClaimStack",
+        subject: "Welcome to TktDash",
         react: <EmailWelcome toName={username}  />,
     })
 }

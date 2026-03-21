@@ -60,7 +60,7 @@ const MobileSidebar = () => {
               </span>
             </div>
             <div>
-              <h1 className="text-lg font-semibold">ClaimStack</h1>
+              <h1 className="text-lg font-semibold">TktDash</h1>
               <p className="text-xs text-muted-foreground">
                 {isHunterMode ? "Hunter Mode" : "Organization Mode"}
               </p>

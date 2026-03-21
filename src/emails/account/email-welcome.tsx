@@ -14,7 +14,7 @@ const EmailWelcome = ({toName}: EmailWelcomeProps) => {
                     <Container>
                         <Section>
                             <Text>
-                                Hello {toName}, thanks for signing up for our app ClaimStack!
+                                Hello {toName}, thanks for signing up for our app TktDash!
 
                             </Text>
                         </Section>
