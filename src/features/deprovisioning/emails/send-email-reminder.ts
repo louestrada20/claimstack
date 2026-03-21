@@ -10,7 +10,7 @@ export const sendEmailReminder = async (
   scheduledDate: string
 ) => {
   return await resend.emails.send({
-    from: "no-reply@app.roadtonextpro.com",
+    from: "no-reply@claimstack.vercel.app",
     to: adminEmail,
     subject: `Reminder: ${daysRemaining} days until member removal - ${organizationName}`,
     react: EmailReminder({

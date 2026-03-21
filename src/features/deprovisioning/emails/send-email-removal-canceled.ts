@@ -8,7 +8,7 @@ export const sendEmailRemovalCanceled = async (
   savedUserCount: number
 ) => {
   return await resend.emails.send({
-    from: "no-reply@app.roadtonextpro.com",
+    from: "no-reply@claimstack.vercel.app",
     to: adminEmail,
     subject: `Good news! Member removal canceled - ${organizationName}`,
     react: EmailRemovalCanceled({

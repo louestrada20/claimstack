@@ -34,7 +34,7 @@ if (!MCP_CREDENTIAL_TOKEN) {
 }
 
 const server = new Server(
-  { name: 'roadtonext-ticketing', version: '1.0.0' },
+  { name: 'claimstack-ticketing', version: '1.0.0' },
   { capabilities: { tools: {} } }
 );
 

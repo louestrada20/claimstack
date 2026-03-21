@@ -5,7 +5,7 @@ import EmailPayoutCompleted from "@/emails/bounty/email-payout-completed";
 import EmailSolutionSubmitted from "@/emails/bounty/email-solution-submitted";
 import { resend } from "@/lib/resend";
 
-const FROM_EMAIL = "no-reply@app.roadtonextpro.com";
+const FROM_EMAIL = "no-reply@claimstack.vercel.app";
 
 /**
  * Send email when a hunter's claim is approved.

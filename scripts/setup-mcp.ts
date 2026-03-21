@@ -36,7 +36,7 @@ const mcpServerPath = `${projectPath}/src/mcp-server-ticketing/index.ts`;
 
 const mcpConfig = {
   mcpServers: {
-    'roadtonext-ticketing': {
+    'claimstack-ticketing': {
       command: 'node',
       args: [
         tsxCliPath,
@@ -80,7 +80,7 @@ fs.writeFileSync(mcpJsonPath, JSON.stringify(existingConfig, null, 2));
 
 console.log('✅ MCP configuration updated!');
 console.log(`   Config file: ${mcpJsonPath}`);
-console.log(`   Server: roadtonext-ticketing`);
+console.log(`   Server: claimstack-ticketing`);
 console.log(`   Token: ${mcpToken.substring(0, 10)}...${mcpToken.substring(mcpToken.length - 4)}`);
 console.log(`   Project: ${projectPath}`);
 console.log('\n🔄 Restart Cursor to load the new MCP server');
